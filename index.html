@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123B66">
+<meta name="description" content="Osobní studijní plánovač pro přípravu ke kmenové zkoušce VPL.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kmenová">
+<title>Kmenová · Study Planner</title>
+<style>
+:root{--bg:#F4F6F8;--card:#FFFFFF;--ink:#293746;--muted:#71808B;--line:#DCE3E8;--accent:#42566B;--soft:#EAF0F4;--gold:#E7CA7A;--wine-dark:#31485E;--gray:#DDE4E8;--blue-light:#D7E3ED;--blue-mid:#9DBBD0;--yellow:#F0D58B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:25px 20px 18px;max-width:850px;margin:auto}h1{font-size:27px;margin:4px 0;font-weight:650;letter-spacing:-.6px}.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}.sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:0 20px 12px;max-width:850px;margin:auto}nav button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:9px 14px;color:var(--muted)}nav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+main{max-width:850px;margin:auto;padding:0 20px 40px}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:17px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}h2{font-size:19px;margin:6px 0 12px}h3{font-size:15px;margin:0 0 6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:linear-gradient(145deg,var(--soft),#F6F3EB);border-radius:13px;padding:12px}.stat strong{font-size:23px;display:block}.bar{height:8px;background:var(--gray);border-radius:8px;overflow:hidden;margin:9px 0}.bar span{display:block;height:100%;background:var(--accent);width:0}
+button,.btn{cursor:pointer;font:inherit}.primary{background:var(--accent);color:white;border:0;border-radius:11px;padding:11px 15px}.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:11px;padding:10px 13px}.tiny{padding:6px 9px;border-radius:9px;font-size:12px}.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{accent-color:var(--accent);width:18px;height:18px;margin-top:2px}.task.done .tasktext{text-decoration:line-through;color:#999}.tag{font-size:11px;border-radius:20px;padding:4px 8px;background:var(--blue-light);color:var(--wine-dark)}input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}label{font-size:12px;color:var(--muted);display:block;margin:10px 0 5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topic{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.topic summary{cursor:pointer;font-weight:600}.topic ul{padding-left:19px;color:var(--muted);font-size:13px}.topic li{margin:5px 0}.qnum{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:25px;padding:0 7px;margin-right:8px;border-radius:8px;background:var(--blue-light);color:var(--wine-dark);font-size:11px;font-weight:700;flex-shrink:0}.anki-face{min-height:145px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;margin:15px 0;background:linear-gradient(145deg,var(--blue-light),#F6F3EB);border:1px solid var(--line);border-radius:14px;font-size:19px}.empty{padding:18px;text-align:center;color:var(--muted)}.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(3,1fr)}.stat strong{font-size:19px}.grid2{grid-template-columns:1fr}}
+
+/* Warm minimal – živější, měkčí vrstva */
+:root{
+ --bg:#F4EFE4;--card:#FFFEFA;--ink:#384034;--muted:#6D7467;
+ --line:#DEDCCD;--accent:#71895F;--soft:#DCE7D2;
+ --gold:#E9A17E;--wine-dark:#384034;--gray:#E6E5D9;
+ --blue-light:#E2EBD9;--blue-mid:#A2B68F;--yellow:#E9A17E;
+}
+body{
+ background:
+ radial-gradient(ellipse at 92% 3%,rgba(233,161,126,.25),transparent 30%),
+ radial-gradient(ellipse at 0% 28%,rgba(162,182,143,.25),transparent 34%),
+ var(--bg);
+}
+header{padding-top:30px;padding-bottom:22px}
+header .eyebrow{color:#87917D;letter-spacing:2.2px;font-weight:650}
+h1{font-size:29px;letter-spacing:-.9px;color:#394236}
+.sub{color:#77796F}
+nav{padding-bottom:16px;scrollbar-width:none}
+nav button{
+ border:1px solid #E5E3D9;background:rgba(255,254,250,.88);
+ border-radius:14px;padding:10px 16px;color:#72776B;
+ box-shadow:0 2px 5px rgba(62,68,59,.035);transition:.18s ease;
+}
+nav button.active{
+ background:#71895F;color:#fff;border-color:#71895F;
+ box-shadow:0 4px 10px rgba(81,108,65,.23);
+}
+.card{
+ position:relative;background:rgba(255,254,250,.96);
+ border:1px solid #E6E3D9;border-radius:20px;
+ padding:19px;margin:12px 0;
+ box-shadow:0 5px 18px rgba(71,75,61,.045);
+}
+.card h2{color:#41483D;letter-spacing:-.35px}
+.card:first-child{overflow:hidden}
+.card:first-child:after{
+ content:"";position:absolute;right:-34px;top:-48px;width:132px;height:132px;
+ border-radius:50%;background:rgba(230,173,142,.16);pointer-events:none;
+}
+.eyebrow{color:#858B7D}
+.stats{gap:9px}
+.stat{
+ background:linear-gradient(145deg,#DCE7D2,#F1EFE3);
+ border:1px solid rgba(170,185,157,.16);border-radius:16px;padding:13px;
+}
+.stat:nth-child(2){background:linear-gradient(145deg,#F2DCCB,#F8EFE5)}
+.stat:nth-child(3){background:linear-gradient(145deg,#E1E9D8,#F0EEE3)}
+.stat strong{color:#485342}
+.primary{
+ background:#71895F;border-radius:12px;padding:11px 16px;
+ box-shadow:0 3px 8px rgba(91,111,78,.14)
+}
+.secondary{color:#647D52;border-color:#91A77D;background:#FBFCF8}
+.tag{background:#E3EBDD;color:#596A50;font-weight:600}
+.task{border-bottom-color:#ECEAE1}
+.task input{accent-color:#71895F}
+.topic{background:#FFFEFB;border-color:#E7E5DA;border-radius:15px}
+.topic summary{color:#41483D}
+.qnum{background:#E8EBDD;color:#596A50;border-radius:9px}
+.anki-face{
+ background:linear-gradient(135deg,#DDE8D3,#F5DDCD);
+ border-color:#E6E1D6;border-radius:18px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+input,select,textarea{
+ border-color:#E3E1D6;background:#FFFEFB;border-radius:12px;
+}
+input:focus,select:focus,textarea:focus{
+ outline:2px solid rgba(120,139,107,.22);border-color:#91A77D;
+}
+button{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+button:active{transform:translateY(1px)}
+.footer{color:#929286}
+
+
+/* SAGE BOLD — živější, sytější akcenty při zachování teplého minimalismu */
+:root{
+ --bg:#F6F0E6; --card:#FFFEFA; --ink:#283728; --muted:#687362;
+ --line:#DEDCCB; --accent:#587844; --soft:#DCE9C9;
+ --gold:#F0A477; --wine-dark:#30452D; --gray:#E5E5D6;
+ --blue-light:#DDE9CF; --blue-mid:#A9C27E; --yellow:#F4D47C;
+}
+body{background:radial-gradient(ellipse at 94% 2%,rgba(246,164,119,.34),transparent 30%),radial-gradient(ellipse at 0% 34%,rgba(166,193,129,.30),transparent 36%),var(--bg)}
+header .eyebrow{color:#60794B;font-weight:750;letter-spacing:2.5px}
+h1,.card h2,.topic summary{color:#2F402C}
+nav button{background:#FFFEFA;border-color:#DEDCCB;color:#65715E}
+nav button.active,.primary{background:#587844;border-color:#587844;color:#fff}
+nav button.active{box-shadow:0 5px 13px rgba(67,99,49,.30)}
+.card{background:rgba(255,254,250,.98);border-color:#E4DDCF;box-shadow:0 7px 22px rgba(67,74,54,.075)}
+.card:first-child:after{background:rgba(244,164,119,.23)}
+.stat{background:linear-gradient(145deg,#D8E8C6,#EEF1DD);border:1px solid #D0DFBD}
+.stat:nth-child(2){background:linear-gradient(145deg,#FFD0AE,#FBE8D8);border-color:#F3C6A7}
+.stat:nth-child(3){background:linear-gradient(145deg,#F7DD8D,#FCF1C9);border-color:#EED78A}
+.stat strong{color:#2E4728}
+.bar{background:#E5E4D4}.bar span{background:linear-gradient(90deg,#587844,#A9C77C)}
+.primary{box-shadow:0 4px 11px rgba(67,99,49,.23)}
+.secondary{color:#4E713A;border:1.5px solid #78985C;background:#FBFDF7}
+.tag{background:#DCEBCB;color:#3F6031;font-weight:700}
+.qnum{background:#DCEBCB;color:#3F6031}
+.task input{accent-color:#587844}
+.topic{background:#FFFEFB;border-color:#E1DDCE}
+.anki-face{background:linear-gradient(135deg,#D8E8C6,#FFD2B2 65%,#F7DE91);border-color:#E6DCCB}
+input,select,textarea{border-color:#DED9C9;background:#FFFEFA;color:#283728}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(115,151,82,.24);border-color:#78985C}
+.footer{color:#7D8573}
+
+
+/* NAVY FRESH — svěží modrá, teplá krémová a jemné pískové akcenty */
+:root{
+ --bg:#F5F1E9; --card:#FFFEFC; --ink:#142B46; --muted:#667383;
+ --line:#DCE3E9; --accent:#123B66; --soft:#E2EDF5;
+ --gold:#D6A36B; --wine-dark:#173B60; --gray:#DCE5EC;
+ --blue-light:#DCEAF4; --blue-mid:#91B7D2; --yellow:#F1E2CE;
+}
+body{
+ background:
+  radial-gradient(ellipse at 94% 2%,rgba(214,163,107,.19),transparent 30%),
+  radial-gradient(ellipse at 0% 28%,rgba(145,183,210,.22),transparent 35%),
+  var(--bg);
+ color:var(--ink);
+}
+header .eyebrow{color:#315A80;font-weight:750;letter-spacing:2.4px}
+h1,.card h2,.topic summary{color:#142F50}
+.sub{color:#667383}
+nav button{
+ background:rgba(255,254,252,.94);border-color:#DCE3E9;color:#52677D;
+ border-radius:15px;box-shadow:0 3px 9px rgba(28,53,78,.055);
+}
+nav button.active,.primary{background:#123B66;border-color:#123B66;color:#fff}
+nav button.active{box-shadow:0 5px 13px rgba(18,59,102,.24)}
+.card{
+ background:rgba(255,254,252,.97);border-color:#E0E4E7;
+ box-shadow:0 7px 22px rgba(31,53,75,.065);border-radius:20px;
+}
+.card:first-child:after{background:rgba(214,163,107,.17)}
+.stat{background:linear-gradient(145deg,#E2EEF5,#F5F7F7);border:1px solid #D9E7F0}
+.stat:nth-child(2){background:linear-gradient(145deg,#D8E7F2,#EEF4F8);border-color:#D2E0EA}
+.stat:nth-child(3){background:linear-gradient(145deg,#F3E4D2,#FBF4EB);border-color:#EBDCC9}
+.stat strong{color:#142F50}
+.bar{background:#DCE5EC}.bar span{background:linear-gradient(90deg,#123B66,#78A9C9)}
+.primary{box-shadow:0 4px 11px rgba(18,59,102,.20);border-radius:12px}
+.secondary{color:#123B66;border:1.5px solid #52799A;background:#FBFCFD}
+.tag{background:#E4EDF4;color:#244F76;font-weight:700}
+.task{border-bottom-color:#E8EDF0}.task input{accent-color:#174B78}
+.topic{background:#FFFEFC;border-color:#DCE4E9}
+.qnum{background:#DCEAF4;color:#214F78;border-radius:9px}
+.anki-face{
+ background:linear-gradient(135deg,#DCEAF4,#F4E8D9 92%);
+ border-color:#DCE3E9;border-radius:18px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+input,select,textarea{border-color:#D9E1E7;background:#FFFEFC;color:#142B46;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(75,132,174,.20);border-color:#78A7C6}
+button{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+button:active{transform:translateY(1px)}
+.footer{color:#7C8995}
+
+
+/* NAVY FRESH — photo-led finish matching the approved visual concept */
+:root{--bg:#F5F0E7;--card:#FFFEFC;--ink:#142B46;--muted:#667383;--line:#DCE3E9;--accent:#123B66;--soft:#E2EDF5;--gold:#D6A36B;--wine-dark:#173B60;--gray:#DCE5EC;--blue-light:#DCEAF4;--blue-mid:#91B7D2;--yellow:#F1E2CE}
+body{background:radial-gradient(ellipse at 94% 4%,rgba(214,163,107,.17),transparent 30%),radial-gradient(ellipse at 0% 26%,rgba(145,183,210,.17),transparent 34%),var(--bg);color:var(--ink)}
+header{position:relative;isolation:isolate;min-height:188px;padding:31px 20px 20px;overflow:hidden}
+header:after{content:"";position:absolute;z-index:-1;right:-4px;top:-8px;width:min(48%,310px);height:185px;background-image:url("data:image/webp;base64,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");background-size:cover;background-position:center;border-bottom-left-radius:90px;opacity:.96;mask-image:linear-gradient(90deg,transparent 0%,black 24%);}
+header .eyebrow{color:#315A80;font-weight:800;letter-spacing:2.5px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+h1{font-size:clamp(27px,5vw,36px);letter-spacing:-1px;color:#142F50;max-width:95%;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.sub{color:#667383}
+nav{padding-bottom:17px;scrollbar-width:none;gap:8px}
+nav button{background:rgba(255,254,252,.96);border:1px solid #DCE3E9;color:#52677D;border-radius:16px;padding:10px 16px;box-shadow:0 5px 13px rgba(28,53,78,.09);font-weight:550}
+nav button.active{background:linear-gradient(145deg,#174B7A,#0D3158);border-color:#123B66;color:#fff;box-shadow:0 7px 16px rgba(18,59,102,.25)}
+.card{position:relative;background:rgba(255,254,252,.97);border:1px solid #E0E4E7;border-radius:23px;padding:19px;margin:13px 0;box-shadow:0 9px 26px rgba(31,53,75,.085)}
+.card h2{color:#142F50;letter-spacing:-.55px;font-size:21px}
+#today>.card:first-child{overflow:hidden}
+#today>.card:first-child:after{content:"";position:absolute;right:-30px;top:-55px;width:175px;height:175px;border-radius:50%;background:linear-gradient(145deg,rgba(214,163,107,.22),rgba(241,226,206,.08));pointer-events:none}
+#today>.card:first-child .row{position:relative;z-index:1}
+.tag{background:#F2E3D1;color:#76522D;border-radius:24px;padding:6px 11px;font-weight:750}
+.stats{gap:10px;margin-top:18px!important}
+.stat{min-height:126px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:linear-gradient(145deg,#E2EEF5,#F1F6F8);border:1px solid #D8E6EF;border-radius:20px;padding:13px}
+.stat:before{font-size:24px;line-height:1.1;color:#3979A5}
+.stat:nth-child(1):before{content:"✓"}.stat:nth-child(2):before{content:"▤"}.stat:nth-child(3):before{content:"◎";color:#B07B42}
+.stat:nth-child(2){background:linear-gradient(145deg,#D8E7F2,#EDF4F8);border-color:#D0E0EA}
+.stat:nth-child(3){background:linear-gradient(145deg,#F3E4D2,#FBF4EB);border-color:#EBDCC9}
+.stat strong{font-size:27px;color:#142F50}
+.stat .small{font-size:12px;color:#657386}
+#today>.card:nth-child(2){overflow:hidden;min-height:230px;padding-bottom:24px}
+#today>.card:nth-child(2):after{content:"";position:absolute;z-index:0;right:-8px;bottom:-8px;width:47%;height:150px;background-image:url("data:image/webp;base64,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");background-size:cover;background-position:center 55%;border-top-left-radius:100px;opacity:.95;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,black 25%)}
+#today>.card:nth-child(2)>*{position:relative;z-index:1}
+#today>.card:nth-child(2) p{max-width:88%}
+#today>.card:nth-child(2) .secondary{background:rgba(255,254,252,.9);font-weight:650}
+.primary{background:linear-gradient(145deg,#174B7A,#0D3158);color:#fff;border:0;border-radius:13px;padding:11px 16px;box-shadow:0 5px 13px rgba(18,59,102,.22)}
+.secondary{color:#123B66;border:1.7px solid #315F88;border-radius:13px;background:#FBFCFD;padding:10px 14px}
+.bar{background:#DCE5EC;border-radius:10px;height:9px}.bar span{background:linear-gradient(90deg,#123B66,#78A9C9)}
+.task{border-bottom-color:#E8EDF0}.task input{accent-color:#174B78}
+.topic{background:#FFFEFC;border:1px solid #DCE4E9;border-radius:16px}
+.topic summary{color:#142F50}
+.qnum{background:#DCEAF4;color:#214F78;border-radius:9px}
+.anki-face{background:linear-gradient(135deg,#DCEAF4,#F4E8D9 92%);border:1px solid #DCE3E9;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+input,select,textarea{border:1px solid #D9E1E7;background:#FFFEFC;color:#142B46;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(75,132,174,.20);border-color:#78A7C6}
+button{transition:background .18s ease,box-shadow .18s ease,transform .18s ease}button:active{transform:translateY(1px)}
+.footer{color:#7C8995}
+@media(max-width:520px){header{min-height:190px;padding-top:30px}header:after{width:43%;height:145px;right:-20px;opacity:.83}h1{max-width:100%;font-size:27px}#today>.card:nth-child(2):after{width:42%;height:118px;opacity:.85}#today>.card:nth-child(2) p{max-width:100%;padding-right:3px}.stat{min-height:116px;padding:10px 9px}}
+
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Osobní příprava · VPL</div><h1>Kmenová · Study Planner</h1><div class="sub">Klidný a realistický plán až ke zkoušce.</div></header>
+<nav id="nav">
+<button class="active" data-tab="today">Dnes</button><button data-tab="plan">Plán</button><button data-tab="topics">Témata</button><button data-tab="book">Kniha</button><button data-tab="progress">Pokrok</button><button data-tab="settings">Nastavení</button>
+</nav>
+<main>
+<section id="today" class="panel active">
+ <div class="card">
+  <div class="row"><div><div class="eyebrow">Cíl přípravy</div><h2>1. dubna 2027</h2><div class="sub" id="countdown"></div></div><span class="tag">Flex režim</span></div>
+  <div class="stats" style="margin-top:15px"><div class="stat"><strong id="doneCount">0</strong><span class="small">splněných bloků</span></div><div class="stat"><strong id="minutesCount">0</strong><span class="small">odstudovaných hodin</span></div><div class="stat"><strong id="topicCount">0%</strong><span class="small">témat hotovo</span></div></div>
+ </div>
+ <div class="card" id="dailyMissionCard" style="border:1px solid #D8C7A8;background:linear-gradient(145deg,#FFFEFA,#F2F5F8)">
+  <div class="row"><div><div class="eyebrow" style="color:#9A744A">Operace MIMINKO · fáze 1</div><h2 style="margin-bottom:3px">Dnešní mise</h2><div class="sub">Malý krok ke kmenové zkoušce. Celkem 60 minut.</div></div><span class="tag" id="missionProgress">0 / 5</span></div>
+  <label for="missionQuestion">Dnešní kmenová otázka</label><select id="missionQuestion" onchange="setMissionQuestion(this.value)"></select>
+  <div id="missionBookReading" class="topic" style="margin:10px 0 4px"><div class="eyebrow">Dnešní četba · Vnitřní lékařství v kostce</div><div id="missionBookPages" class="small">Vyber otázku a zobrazí se doporučené strany.</div></div>
+  <div class="bar" style="height:9px"><span id="missionBar"></span></div>
+  <div id="missionSteps"></div>
+  <div id="missionEncouragement" class="small" style="margin-top:9px;color:#8A704F">Stačí odškrtnout dnešních pět kroků. Když nestíháš, uprav si délku podle energie.</div>
+ </div>
+
+</section>
+<section id="plan" class="panel">
+ <div class="card"><h2>Týdenní rytmus</h2><p class="sub">Flexibilní kostra, ne pevný rozvrh. Cílem je pravidelnost v součtu, ne perfektní každý den.</p>
+ <div class="task"><span class="tag">A</span><div><b>Nové téma</b><div class="small">Jeden soustředěný blok 30–60 min.</div></div></div>
+ <div class="task"><span class="tag">B</span><div><b>Pokračování / klinické souvislosti</b><div class="small">Algoritmy, diferenciální diagnostika, léčba.</div></div></div>
+ <div class="task"><span class="tag">C</span><div><b>Aktivní opakování</b><div class="small">Vybavit si postup bez koukání do poznámek.</div></div></div>
+ <div class="task"><span class="tag">D</span><div><b>Rezerva nebo odpočinek</b><div class="small">Služba, rodina, únava – žádné dohánění.</div></div></div></div>
+ <div class="card"><h2>Konkrétní 13týdenní mapa</h2><p class="sub">Rozvržení 75 otázek do 13 týdnů: prvních 12 týdnů po šesti otázkách, poslední týden tři. Odpovídající četba je orientační; pořadí otázek zůstává přesně podle Stefajir. Nejde o povinnost splnit vše v daném týdnu.</p><div id="weeklyRoadmap"></div></div>
+ <div class="card"><h2>Milníky přípravy</h2><div id="milestones"></div></div>
+</section>
+<section id="topics" class="panel">
+ <div class="card"><h2>75 kmenových otázek</h2><p class="sub">Pořadí a číslování přesně podle Stefajir.cz. Bez tematických skupin, od 1 do 75.</p><label for="topicSearch">Vyhledat otázku</label><input id="topicSearch" type="search" placeholder="Číslo nebo část názvu otázky…" oninput="filterTopics(this.value)"><div id="topicsList"></div></div>
+ <div class="card"><h2>Studijní materiály a zdroje</h2>
+ <div class="task"><div style="flex:1"><b>7061-019 – Základní kmen VPL: zkušební otázky</b><div class="small">PDF uložené v knihovně · 3 strany · hlavní osnova pro tuto aplikaci</div></div><span class="tag">Hlavní</span></div>
+ <p class="small">V předchozí přípravě jsme jako odborné zdroje stanovily zejména aktuální doporučené postupy SVL ČLS JEP a podle tématu ESC, ESH, GOLD, GINA, KDIGO, ADA a AHA/ACC. V aplikaci je zatím eviduji jako seznam zdrojů, nikoli jako přiložené soubory – jejich konkrétní PDF zde nemám potvrzená.</p>
+ <p class="small">Seznam DP SVL je záměrně konzervativní: ponechány jsou pouze postupy dohledatelné v aktuálním katalogu. „Přímá“ označuje přímou tematickou shodu, „související“ doplňkový zdroj. Prázdné pole neznamená, že téma nemá odborné doporučení – pouze zde zatím není ověřeno konkrétní přiřazení SVL. Katalog: <a href="https://www.svl.cz/doporucene-postupy" target="_blank" rel="noopener">oficiální archiv SVL</a>. Mapování MaRu2026 je orientační doplňková četba; názvy zobrazených témat vycházejí z obsahu souboru MaRu2026.</p>
+ <p class="small">Kartičky a jejich procvičování probíhá samostatně v aplikaci Anki. Tento plánovač slouží pouze k evidenci studia témat a zdrojů; neukládá kopie kartiček.</p>
+ </div>
+</section>
+<section id="book" class="panel">
+ <div class="card"><div class="eyebrow">Doplňková četba</div><h2>Vnitřní lékařství v kostce</h2><p class="sub">2. aktualizované a doplněné vydání (Grada, 2026). Četbu jsem rozdělila do tematických bloků podle obsahu knihy a propojila s kmenovými otázkami. Zaškrtávej až po skutečném přečtení.</p><div class="stats" style="margin-top:12px"><div class="stat"><strong id="bookDone">0</strong><span class="small">hotových bloků</span></div><div class="stat"><strong id="bookPages">0</strong><span class="small">přečtených stran*</span></div><div class="stat"><strong id="bookPct">0%</strong><span class="small">pokrok</span></div></div><p class="small">*Orientační rozsah bloků podle tištěného číslování. Obsah ukázky uvádí začátek laboratorní přílohy na str. 467, proto ji do odborné četby nezahrnuji; hlavní text končí kapitolou 30 na str. 466.</p></div>
+ <div class="card"><h2>Čtenářský plán</h2><p class="sub">Není nutné číst každý den. Jeden blok si rozděl podle času klidně na více sezení.</p><div id="bookList"></div></div>
+ </section>
+<section id="progress" class="panel">
+ <div class="card"><h2>Tvůj pokrok</h2><div class="stats"><div class="stat"><strong id="statusRead">0</strong><span class="small">přečteno</span></div><div class="stat"><strong id="statusKnow">0</strong><span class="small">umím</span></div><div class="stat"><strong id="statusReview">0</strong><span class="small">zopakovat</span></div></div><div class="bar"><span id="progressBar"></span></div><div class="row"><span class="muted">Splněná témata</span><b id="progressLabel">0 / 0</b></div><div class="row" style="margin-top:15px"><span class="muted">Celkový čas</span><b id="totalTime">0 min</b></div></div>
+ <div class="card"><h2>Historie studia</h2><div id="history"></div></div>
+</section>
+<section id="settings" class="panel">
+ <div class="card"><h2>Nastavení přípravy</h2><label>Datum zkoušky</label><input type="date" id="examDate" value="2027-04-01"><label>Preferovaný režim</label><select id="mode"><option value="flex">Flexibilně podle služeb a rodiny</option><option value="short">Krátké bloky 20–30 minut</option><option value="deep">Delší bloky 45–60 minut</option></select><label>Osobní poznámka k přípravě</label><textarea id="personalNote" rows="3" placeholder="Např. které oblasti jsou nejtěžší…"></textarea><button class="primary" style="margin-top:12px" onclick="saveSettings()">Uložit nastavení</button></div>
+ <div class="card"><h2>Záloha dat</h2><p class="sub">Záznamy zůstávají v tomto prohlížeči. Pravidelně si stáhni zálohu.</p><button class="secondary" onclick="exportData()">Exportovat JSON</button> <label>Obnovit ze zálohy</label><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"></div>
+</section>
+<div class="footer">STUDY PLANNER · malý krok každý den</div>
+</main>
+<script>
+const defaultTopics=[["75 otázek podle Stefajir.cz", ["Poruchy vědomí a synkopy – dif. dg., th.", "CMP – dg. a th., posudkové a sociální hledisko RHB a LL", "Bolesti v epigastriu – dif. dg.", "Bolesti v pravém hypogastriu a mesogastriu – dif. dg.", "Bolesti v levém hypogastriu a mesogastriu – dif. dg.", "Krvácení do GIT a z GIT", "Bolesti na hrudi – dif. dg.", "Ac. IM – symptomatologie, dg. a th.", "Embolie plicnice – dg. a th.", "Arytmie – dg. a th. nejčastějších typů arytmií", "Hypertenze – dg. a disp.", "Hypertenze - léčba", "Flebotrombozy a tromboflebitidy DK – dg., th. a prevence", "Ac. infekty HCD – symptomy, dg., symptomatická a kauzální th.", "Ac. infekty DCD – symptomy, dg., symptomatická a kauzální th.", "Dušnost u pac. v ord. VPL, dif. dg. a th.", "Kašel – dif. dg. a th.", "Nejčastější alergic. onemocnění v ordinaci VPL a anafylaxe", "Nejčastější bolesti hlavy dle příčiny", "Otoky DK – dif. dg., th.", "Zvětšené LU krční, axilární a supraklavikulární – dif. dg.", "Zvětšené LU inguinální– dif. dg.", "Vertigo – dif. dg. a th.", "Ikterus – dif. dg.", "Dif. dg. „vysoké FW“", "Dif. dg. „zvýšených JT“", "Bolesti v zádech – dif. dg.", "Úzkostné a fobické poruchy, panická ataka", "Demence – symptomatologie, dif. dg., th.", "Deprese – symptomatologie, dif. dg. a th.", "Přehled nejčastěji zneužívaných NL v ČR a jejich účinky, způsob užití a klinické komplikace", "POCT metody v ordinaci", "Bolesti, svědění a krvácení z konečníku", "Ac. IMC, sympt. dg. a th.", "Chron. IMC, asymptomatická bakteriurie", "Hematurie – dif.dg.", "Hypotyreóza – dg. a th.", "Hypertyreóza – dg. a th.", "GERD – dg. a th.", "Metabolický sy – def., dg.", "DM – dg. a kriteria komp. – doporučený postup", "DM – prediabetes – dg. kritéria, dopor. postup", "DM – primozáchyt, symptomatologie, dg., dopor. postup", "DM – th. PAD, disp.", "DM – tzv. „diabetická noha“ – symptomatologie, prevence", "DSLP – dg. a th. opatření", "Průjem – dif. dg. dle nejčastějších příčin a léčebná opatření", "Zácpa – dif. dg. nejčastějších příčin a léčebná opatření", "Nausea a zvracení – dif. dg. nejčastějších příčin, th.", "Biliární kolika v ordinaci VPL", "Renální kolika v ordinaci VPL", "Pacient s anémií v ordinaci VPL, interpretace KO + diff. a ostatních labor. hematol. ukazatelů", "Vedení zdravotnické dokumentace", "Povinná mlčenlivost zdravotnických pracovníků", "Odmítnutí péče pacientem", "Pacient s mykozou v ordinaci VPL", "Rec. herpes simplex v ordinaci VPL – dif. dg. a th.", "Herpes zoster – dg. a th.", "Pacient se stavem po přisátí klíštěte s kožními projevy v ordinaci VPL", "Pacient se zarudlým okem v ordinaci VPL", "Pacient s dnavým záchvatem v ordinaci VPL", "Pacient s horečkou a subfebriliemi v ordinaci VPL", "Léčba bolesti v ordinaci VPL", "Inkontinence moči a stolice a Rp. inkontinenčních pomůcek v ordinaci VPL", "Antikoagulační léčba v ordinaci VPL", "Antiagregační léčba v ordinaci VPL", "Indikace a KI lázeňské léčby v ČR", "Krátkodobá a dlouhodobá PN", "Předoperační interní vyšetření, stratifikace op. rizika", "Vyšetření pro ŘP", "Vyšetření pro ZP (zbrojní průkaz)", "Prohlídka mrtvého, list o prohlídce mrtvého", "Spolupráce s agenturami domácí péče", "Příspěvek na péči a mobilitu, základní kritéria a stupně", "Preventivní a dispenzární prohlídky – právní ukotvení, rozsah, frekvence, pomoc. vyš"]]];
+let data=JSON.parse(localStorage.getItem("kmenStudy")||"null")||{tasks:{},logs:[],completedTopics:[],examDate:"2027-04-01",mode:"flex",note:"",customTopics:[],ankiRatings:{}};
+const todayKey=()=>new Date().toISOString().slice(0,10);
+function persist(){localStorage.setItem("kmenStudy",JSON.stringify(data));render()}
+function render(){
+ const dateEl=document.getElementById("todayDate");if(dateEl)dateEl.textContent=new Date().toLocaleDateString("cs-CZ",{weekday:"long",day:"numeric",month:"long"});
+ let exam=new Date((data.examDate||"2027-04-01")+"T12:00:00"),days=Math.ceil((exam-new Date())/86400000);
+ document.getElementById("countdown").textContent=days>=0?`Zbývá ${days} dní do zkoušky`:"Datum zkoušky již uplynulo";
+ let done=Object.values(data.tasks).flat().filter(x=>x.done).length,mins=data.logs.reduce((s,x)=>s+x.minutes,0);
+ let all=getTopics().flatMap(g=>g.items),pct=all.length?Math.round(data.completedTopics.length/all.length*100):0;
+ document.getElementById("doneCount").textContent=done;document.getElementById("minutesCount").textContent=(mins/60).toFixed(1);document.getElementById("topicCount").textContent=pct+"%";
+ renderDailyMission();
+ document.getElementById("milestones").innerHTML=[["Do 31. 1. 2027","Projít hlavní okruhy a označit slabá místa"],["Do 28. 2. 2027","Doplnit mezery, procvičit klinické postupy"],["Březen 2027","Opakování, modelové otázky a simulace zkoušky"]].map(x=>`<div class="task"><span class="tag">${x[0]}</span><div>${x[1]}</div></div>`).join("");
+ let questionNo=0;document.getElementById("topicsList").innerHTML=getTopics().map(g=>`<div class="small" style="margin:0 0 8px">${g.items.length} otázek · pořadí Stefajir.cz</div>${g.items.map(x=>{questionNo++;let links=getAtestLinks(x);return `<div class="task"><div class="tasktext" style="display:flex;align-items:flex-start;flex:1"><span class="qnum">${questionNo}.</span><div style="flex:1"><div>${esc(x)}</div><label style="max-width:210px"><select aria-label="Stav otázky ${questionNo}" onchange="setTopicStatus(${questionNo},this.value)"><option value="nezacato" ${(data.topicStatus?.[questionNo]||'nezacato')==='nezacato'?'selected':''}>Nezačato</option><option value="studuji" ${(data.topicStatus?.[questionNo])==='studuji'?'selected':''}>Studuji</option><option value="precteno" ${(data.topicStatus?.[questionNo])==='precteno'?'selected':''}>Přečteno</option><option value="umim" ${(data.topicStatus?.[questionNo])==='umim'?'selected':''}>Umím</option><option value="zopakovat" ${(data.topicStatus?.[questionNo])==='zopakovat'?'selected':''}>Zopakovat</option></select></label><div class="small" style="margin-top:5px">${links.length?`MaRu2026: ${links.map(z=>`<span class="tag">${z} · ${esc(maruTitles[z]||'název ověřit v MaRu2026')}${maruRelation[questionNo]?.[z]?' · '+maruRelation[questionNo][z]:''}</span>`).join(" ")}`:'MaRu2026: přímé přiřazení zatím neověřeno'}</div><div class="small" style="margin-top:4px">Kniha: ${esc(bookByQuestion[questionNo]||'Bez přiřazené kapitoly')}</div><div class="small" style="margin-top:4px">${getSvlLinks(questionNo).length?'DP SVL – tematicky související: '+getSvlLinks(questionNo).map(d=>`<a href="${d[3]||svlCatalogUrl}" target="_blank" rel="noopener">${esc(d[0])} (${d[1]}) · ${d[2]}${d[3]?' · PDF':''}</a>`).join(' · '):'DP SVL: konkrétní postup zatím nepřiřazen – ověřit v katalogu'}<label class="small"><input type="checkbox" style="width:auto" ${(data.dpProgress?.[questionNo]?.read)?'checked':''} onchange="markDPRead(${questionNo},this.checked)"> Tento DP přečten / zkontrolován · poslední kontrola ${data.dpProgress?.[questionNo]?.date?'· '+esc(data.dpProgress[questionNo].date):''}</label></div></div></div></div>`}).join("")}`).join("");
+ document.getElementById("progressBar").style.width=pct+"%";document.getElementById("progressLabel").textContent=data.completedTopics.length+" / "+all.length;document.getElementById("totalTime").textContent=mins+" min";
+ filterTopics();
+ document.getElementById("history").innerHTML=data.logs.length?data.logs.slice().reverse().map(x=>`<div class="task"><div style="flex:1"><b>${esc(x.subject)}</b><div class="small">${x.date} · ${x.minutes} min ${x.note?"· "+esc(x.note):""}</div></div></div>`).join(""):'<div class="empty">Zatím tu nejsou žádné záznamy.</div>';
+ document.getElementById("examDate").value=data.examDate;document.getElementById("mode").value=data.mode;document.getElementById("personalNote").value=data.note;
+ let st=Object.values(data.topicStatus||{});document.getElementById("statusRead").textContent=st.filter(x=>x==='precteno').length;document.getElementById("statusKnow").textContent=st.filter(x=>x==='umim').length;document.getElementById("statusReview").textContent=st.filter(x=>x==='zopakovat').length;
+ renderBook();renderRoadmap();
+}
+
+// Přímé přiřazení četby ke každé kmenové otázce podle obsahu ukázky knihy.
+// Stránky jsou tištěné; u témat mimo záběr knihy je to výslovně uvedeno.
+const bookByQuestion={
+1:'30.1 Synkopa, str. 445–447; propedeutika – vědomí, str. 28–30',
+2:'30.4 CMP, str. 452–454; propedeutika – vyšetření hlavy a neurologický nález, str. 35–40',
+3:'7.9 Bolesti břicha, str. 75–76; gastroenterologie, str. 227–280',
+4:'7.9 Bolesti břicha, str. 75–76; gastroenterologie, str. 227–280',
+5:'7.9 Bolesti břicha, str. 75–76; gastroenterologie, str. 227–280',
+6:'7.11 Krvácení do GIT, str. 76–77; hematologie – poruchy koagulace, str. 408–413',
+7:'6.8.1 Bolest na hrudi, str. 65–66; kardiologie, str. 111–165; 30.3 akutní hypertenzní stavy, str. 450–452',
+8:'Kardiologie – ICHS a akutní koronární syndromy, str. 111–121',
+9:'Kardiologie – plicní embolie, str. 137–140; 30.3 akutní stavy, str. 450–452',
+10:'Kardiologie – arytmie, str. 130–136; 6.8.3 palpitace, str. 67–68',
+11:'Arteriální hypertenze, str. 166–171; 30.3 akutní hypertenzní stavy, str. 450–452',
+12:'Arteriální hypertenze, str. 166–171',
+13:'Angiologie, str. 173–183; hematologie – trombofilní stavy, str. 413',
+14:'Pneumologie – akutní tracheobronchitida, str. 184–185',
+15:'Pneumologie – pneumonie a pleuritidy, str. 186–191, 208–209',
+16:'6.8.2 Dušnost, str. 66; pneumologie, str. 184–226; kardiologie, str. 122–142',
+17:'5.6.2 Kašel, str. 51–52; pneumologie, str. 184–226',
+18:'30.9 Anafylaxe, str. 459–461; alergologická problematika v pneumologii, str. 200–207',
+19:'Bolesti hlavy – v obsahu knihy není samostatná kapitola; propedeutika a diferenciální vyšetření, str. 23–109',
+20:'6.8.6 Systémový edém, str. 69; srdeční selhání, str. 122–129; nefrologie, str. 289–319; hepatologie, str. 281–288',
+21:'27.7 Diferenciální diagnostika lymfadenopatie, str. 427; hematologie, str. 397–428',
+22:'27.7 Diferenciální diagnostika lymfadenopatie, str. 427; hematologie, str. 397–428',
+23:'Vertigo – bez samostatné kapitoly; propedeutika, str. 23–109',
+24:'20.2 Žloutenka, str. 281; hepatologie, str. 281–288; 8.3.1 žloutenka, str. 79–81',
+25:'FW – laboratorní příloha je až od str. 467 a je vynechána; propedeutika, str. 23–109',
+26:'20.1–20.9 Vyšetření a choroby jater, str. 281–288',
+27:'12.3 Vyšetření páteře, str. 95–98; revmatologie a osteoartróza, str. 368–396',
+28:'Úzkostné poruchy – samostatná kapitola v knize není; náhlé stavy a diferenciální diagnostika, str. 445–466',
+29:'Demence – samostatná kapitola v knize není; propedeutika, str. 23–109',
+30:'Deprese – samostatná kapitola v knize není; kniha není hlavním zdrojem tohoto tématu',
+31:'Intoxikace, str. 429–440; 28.1 první pomoc a obecná terapie otrav, str. 429–432',
+32:'POCT – samostatná kapitola není; laboratorní příloha od str. 467 je záměrně vynechána',
+33:'7.6 Vyšetření per rectum, str. 74; 7.11 krvácení do GIT, str. 76–77; gastroenterologie, str. 227–280',
+34:'21.6 Infekce močového traktu, str. 306; nefrologie, str. 289–319',
+35:'21.6 Infekce močového traktu, str. 306; nefrologie, str. 289–319',
+36:'21.1 Vyšetřovací metody v nefrologii, str. 289–292; 21.6 infekce močového traktu, str. 306',
+37:'Endokrinologie – onemocnění štítné žlázy, str. 334–358',
+38:'Endokrinologie – onemocnění štítné žlázy, str. 334–358',
+39:'Gastroenterologie – onemocnění jícnu a refluxní problematika, str. 227–280',
+40:'Metabolická onemocnění a obezitologie, str. 359–367; dyslipoproteinemie, str. 441–444',
+41:'Diabetes mellitus – endokrinologie, str. 334–358',
+42:'Diabetes mellitus – endokrinologie, str. 334–358',
+43:'Diabetes mellitus – endokrinologie, str. 334–358',
+44:'Diabetes mellitus – endokrinologie, str. 334–358',
+45:'Diabetes mellitus – endokrinologie, str. 334–358; angiologie, str. 173–183',
+46:'29 Dyslipoproteinemie, str. 441–444',
+47:'Gastroenterologie – průjmová onemocnění, str. 227–280; propedeutika – vyšetření stolice, str. 78',
+48:'Gastroenterologie – nauzea a zvracení, str. 227–280; 7.12 posouzení zvratků, str. 77',
+49:'9.3 Žlučníková kolika, str. 83; gastroenterologie, str. 227–280',
+50:'21.10 Urolitiáza, str. 315–317; nefrologie, str. 289–319',
+51:'27.2 Anémie, str. 399–408; hematologie, str. 397–428',
+52:'Zdravotnická dokumentace – v knize není samostatná kapitola',
+53:'Mlčenlivost – v knize není samostatná kapitola',
+54:'Odmítnutí péče – v knize není samostatná kapitola',
+55:'Mykózy – v knize není samostatná kapitola; propedeutika, str. 23–109',
+56:'Herpes simplex – v knize není samostatná kapitola',
+57:'Herpes zoster – v knize není samostatná kapitola',
+58:'Klíšťová onemocnění – v knize není samostatná kapitola',
+59:'Zarudlé oko – v knize není samostatná kapitola; propedeutika – vyšetření očí, str. 35–37',
+60:'26.7 Dna, str. 390–396; revmatologie, str. 368–396',
+61:'Horečka – propedeutika, str. 23–109; pneumologie a infekční souvislosti, str. 184–226',
+62:'Léčba bolesti – propedeutika, str. 23–109; kardiologie, str. 111–165; revmatologie, str. 368–396',
+63:'Inkontinence – vyšetření urogenitálního systému, str. 86–89; nefrologie, str. 289–319',
+64:'27.4 Poruchy koagulace a trombofilní stavy, str. 408–413; kardiologie, str. 111–165',
+65:'27.4 Poruchy koagulace, str. 408–413; kardiologie, str. 111–165',
+66:'Lázeňská léčba – samostatná kapitola v knize není',
+67:'Pracovní neschopnost – samostatná kapitola v knize není',
+68:'Předoperační vyšetření – propedeutika a vyšetření orgánových systémů, str. 23–109; kardiologie, str. 111–183',
+69:'Vyšetření pro ŘP – v knize není samostatná kapitola',
+70:'Vyšetření pro zbrojní průkaz – v knize není samostatná kapitola',
+71:'Prohlídka zemřelého – v knize není samostatná kapitola',
+72:'Domácí péče – v knize není samostatná kapitola',
+73:'Příspěvek na péči a mobilitu – v knize není samostatná kapitola',
+74:'Preventivní a dispenzární prohlídky – v knize není samostatná kapitola',
+75:'Prevence – podpůrně propedeutika, str. 23–109; kardiovaskulární prevence souvisí s kapitolami 16–19 a 29, str. 166–288 a 441–444'
+};
+// Četba knihy podle obsahu dodané ukázky; rozsahy jsou tištěné strany.
+const bookBlocks=[
+ {id:'b1',name:'Propedeutika a vyšetření nemocného',pages:'23–109',count:87,qs:'1–75 (anamnéza, fyzikální vyšetření, symptomy, interpretace nálezů)',detail:'Obecné vyšetření, anamnéza, fyzikální vyšetření, vyšetření orgánových systémů a základní diagnostické metody.'},
+ {id:'b2',name:'Kardiologie',pages:'111–165',count:55,qs:'1–2, 7–13, 16, 20',detail:'ICHS a akutní koronární syndromy, srdeční selhání, arytmie, plicní embolie, chlopenní a další srdeční choroby.'},
+ {id:'b3',name:'Arteriální hypertenze a angiologie',pages:'166–183',count:18,qs:'9–13, 20, 65–66',detail:'Diagnostika a léčba hypertenze, tromboembolická nemoc, tepenná a chronická žilní onemocnění, lymfatický systém.'},
+ {id:'b4',name:'Pneumologie',pages:'184–226',count:43,qs:'14–18, 62',detail:'Akutní tracheobronchitida, pneumonie, TBC, CHOPN, astma, výpotek, respirační insuficience a urgentní stavy.'},
+ {id:'b5',name:'Gastroenterologie',pages:'227–280',count:54,qs:'3–6, 33, 39, 47–50',detail:'Nemoci jícnu a žaludku, IBD, biliární systém, pankreatitida, funkční poruchy a akutní gastroenterologické stavy.'},
+ {id:'b6',name:'Hepatologie',pages:'281–288',count:8,qs:'24, 26',detail:'Žloutenka, jaterní selhání, hepatitidy, steatotické a další metabolické či toxické postižení jater.'},
+ {id:'b7',name:'Nefrologie a poruchy vnitřního prostředí',pages:'289–333',count:45,qs:'34–36, 49, 51, 62, 65',detail:'Vyšetřovací metody, infekce močových cest, akutní a chronické onemocnění ledvin, urolitiáza, acidobazická a minerálová rovnováha.'},
+ {id:'b8',name:'Endokrinologie a diabetes mellitus',pages:'334–358',count:25,qs:'37–38, 40–45',detail:'Hypofýza, štítná žláza, příštítná tělíska, nadledviny a diabetes mellitus.'},
+ {id:'b9',name:'Obezitologie a revmatologie',pages:'359–396',count:38,qs:'27, 40, 61',detail:'Obezita, malnutrice, revmatoidní artritida, systémová onemocnění, spondyloartritida, osteoartróza a dna.'},
+ {id:'b10',name:'Hematologie',pages:'397–428',count:32,qs:'21–22, 52, 65–66',detail:'Vyšetření v hematologii, anémie, poruchy koagulace, trombofilní stavy a diferenciální diagnostika lymfadenopatie.'},
+ {id:'b11',name:'Intoxikace',pages:'429–440',count:12,qs:'31, 1, 18',detail:'Obecný postup při akutních otravách, antidota a vybrané intoxikace.'},
+ {id:'b12',name:'Dyslipoproteinemie',pages:'441–444',count:4,qs:'46',detail:'Rozhodnutí o terapii, cíle léčby a výběr hypolipidemika.'},
+ {id:'b13',name:'Náhlé stavy ve vnitřním lékařství',pages:'445–466',count:22,qs:'1–2, 7–10, 11–12, 18',detail:'Synkopa, náhlá smrt, akutní hypertenzní stavy, CMP, epileptický záchvat, aspirace, dušení, anafylaxe a KPR.'}
+];
+const weeklyRoadmap=[
+ ['29. 12.–4. 1.','1–6','Propedeutika a vyšetření nemocného','b1'],
+ ['5.–11. 1.','7–12','Kardiologie','b2'],
+ ['12.–18. 1.','13–18','Hypertenze a angiologie','b3'],
+ ['19.–25. 1.','19–24','Pneumologie','b4'],
+ ['26. 1.–1. 2.','25–30','Gastroenterologie','b5'],
+ ['2.–8. 2.','31–36','Hepatologie','b6'],
+ ['9.–15. 2.','37–42','Nefrologie a vnitřní prostředí','b7'],
+ ['16.–22. 2.','43–48','Endokrinologie a diabetes','b8'],
+ ['23. 2.–1. 3.','49–54','Obezitologie a revmatologie','b9'],
+ ['2.–8. 3.','55–60','Hematologie','b10'],
+ ['9.–15. 3.','61–66','Intoxikace','b11'],
+ ['16.–22. 3.','67–72','Dyslipoproteinemie','b12'],
+ ['23.–29. 3.','73–75','Náhlé stavy ve vnitřním lékařství','b13']
+];
+function renderRoadmap(){const el=document.getElementById('weeklyRoadmap');if(!el)return;el.innerHTML=weeklyRoadmap.map((w,i)=>{const b=bookBlocks.find(x=>x.id===w[3]);const done=(data.weeklyDone||[]).includes(i);return `<div class="task ${done?'done':''}"><input type="checkbox" ${done?'checked':''} onchange="weeklyToggle(${i},this.checked)"><div class="tasktext" style="flex:1"><b>${i+1}. týden · ${w[0]}</b><div class="small">Kmenové otázky ${w[1]} · kniha: ${esc(b.name)} (str. ${b.pages})</div></div></div>`}).join('')}
+function weeklyToggle(i,v){data.weeklyDone=data.weeklyDone||[];data.weeklyDone=v?[...new Set([...data.weeklyDone,i])]:data.weeklyDone.filter(x=>x!==i);persist()}
+function renderBook(){const p=data.bookProgress||{};let done=0,pages=0;document.getElementById('bookList').innerHTML=bookBlocks.map(b=>{const x=p[b.id]||{};if(x.done){done++;pages+=b.count}return `<div class="topic"><div class="row"><b>${esc(b.name)}</b><span class="tag">str. ${b.pages}</span></div><p class="small">${esc(b.detail)}</p><div class="small">Navazuje na kmenové otázky: ${esc(b.qs)}</div><label class="task" style="margin-bottom:0"><input type="checkbox" ${x.done?'checked':''} onchange="bookToggle('${b.id}',this.checked)"><span>Celý blok přečten</span></label>${x.done?`<div class="small">Dokončeno: ${esc(x.date||'datum neuvedeno')}</div>`:''}</div>`}).join('');document.getElementById('bookDone').textContent=done;document.getElementById('bookPages').textContent=pages;document.getElementById('bookPct').textContent=Math.round(done/bookBlocks.length*100)+'%'}
+function bookToggle(id,v){data.bookProgress=data.bookProgress||{};data.bookProgress[id]=v?{done:true,date:new Date().toLocaleDateString('cs-CZ')}:{done:false,date:''};persist()}
+
+// Oficiální DP SVL – tematické přiřazení podle názvu tématu. Odkaz vede do živého katalogu SVL.
+const svlCatalogUrl='https://www.svl.cz/doporucene-postupy';
+// Katalog SVL ověřený 29. 12. 2026. Uvedená témata jsou tematicky související;
+// katalogový odkaz vede na oficiální archiv, nikoli na neověřenou přímou URL PDF.
+const svlDP={
+ // Konzervativní seznam: ponechány jen postupy s názvem/ročníkem dohledatelným v aktuálním katalogu SVL.
+ '7':[['Akutní koronární syndrom pohledem všeobecných praktických lékařů','2024','přímá']],
+ '8':[['Akutní koronární syndrom pohledem všeobecných praktických lékařů','2024','přímá']],
+ '11':[['Arteriální hypertenze','2024','přímá','https://www.svl.cz/svl-docs/doporucene-postupy/11/dp_arterialni_hypertenze_2024.pdf']],
+ '12':[['Arteriální hypertenze','2024','přímá','https://www.svl.cz/svl-docs/doporucene-postupy/11/dp_arterialni_hypertenze_2024.pdf']],
+ '13':[['Trombóza povrchové vény (SVT)','2025','přímá'],['Antitrombotická prevence a léčba v primární péči','2024','související']],
+ '14':[['Antibiotická terapie respiračních, močových a kožních infekcí','2025','přímá']],
+ '15':[['Antibiotická terapie respiračních, močových a kožních infekcí','2025','přímá'],['Chronická obstrukční plicní nemoc','2024','související']],
+ '16':[['Astma bronchiale','2022','související'],['Chronická obstrukční plicní nemoc','2024','související'],['Chronické srdeční selhání','2023','související']],
+ '17':[['Astma bronchiale','2022','související'],['Chronická obstrukční plicní nemoc','2024','související'],['Antibiotická terapie respiračních, močových a kožních infekcí','2025','související']],
+ '18':[['Pacient s alergickým onemocněním','2024','přímá']],
+ '19':[['Bolesti hlavy','2023','přímá']],
+ '20':[['Chronická žilní onemocnění','2024','související'],['Chronické srdeční selhání','2023','související']],
+ '24':[['Abnormální jaterní testy','2023','související'],['Gastroenterologie','2024','související']],
+ '26':[['Abnormální jaterní testy','2023','přímá']],
+ '28':[['Úzkostné poruchy','2023','přímá']],
+ '29':[['Demence','2024','přímá']],
+ '30':[['Deprese','2023','přímá']],
+ '34':[['Antibiotická terapie respiračních, močových a kožních infekcí','2025','přímá']],
+ '35':[['Antibiotická terapie respiračních, močových a kožních infekcí','2025','přímá']],
+ '37':[['Management tyreopatií v ordinaci všeobecného praktického lékaře','2023','přímá']],
+ '38':[['Management tyreopatií v ordinaci všeobecného praktického lékaře','2023','přímá']],
+ '40':[['Metabolický syndrom','2023','přímá'],['Obezita','2023','související']],
+ '41':[['Diabetes mellitus – léčba u starších pacientů v ČR','2023','související']],
+ '42':[['Prediabetes','2022','přímá']],
+ '43':[['Diabetes mellitus – léčba u starších pacientů v ČR','2023','související']],
+ '44':[['Diabetes mellitus – léčba u starších pacientů v ČR','2023','související']],
+ '45':[['Diabetes mellitus – léčba u starších pacientů v ČR','2023','související']],
+ '39':[['Gastroenterologie','2024','související']],
+ '46':[['Dyslipidémie','2026','přímá','https://svl.cz/svl-docs/doporucene-postupy/34/dp-dyslipidemie_2026.pdf']],
+ '47':[['Akutní průjem','2024','přímá'],['Gastroenterologie','2024','související']],
+ '48':[['Gastroenterologie','2024','související']],
+ '49':[['Gastroenterologie','2024','související']],
+ '50':[['Gastroenterologie','2024','související']],
+ '61':[['Revmatologie','2026','související']],
+ '64':[['Diagnostika a léčba močové inkontinence u žen','2025','přímá','https://svl.cz/svl-docs/doporucene-postupy/35/dp-inkontinence-2025.pdf']],
+ '65':[['Antitrombotická prevence a léčba v primární péči','2024','přímá']],
+ '66':[['Antitrombotická prevence a léčba v primární péči','2024','přímá']],
+ '75':[['Prevence kardiovaskulárních onemocnění','2022','související']]
+};
+function getSvlLinks(index){return svlDP[String(index)]||[]}
+// Mapování MaRu2026: přiřazení je rozlišeno na přímou a doplňující shodu; otázka 74 nemá doloženou přímou shodu.
+const maruByQuestion={
+1:['16','246'],2:['18','120'],3:['233','110'],4:['233','110'],5:['233','110'],6:['237','8'],
+7:['232','23','42','43'],8:['23','42'],9:['26','235'],10:['44','257'],11:['47','24'],12:['47','210'],13:['51','204'],
+14:['53','214','215'],15:['54','214','215'],16:['235','59','25'],17:['236','53','54','57','58'],18:['15','61','60'],19:['231','19'],20:['242','45','46','25'],
+21:['243','77'],22:['243','77'],23:['247'],24:['252','68','69','154'],25:['253'],26:['254','68','69','154'],27:['128','234'],28:['132','34'],29:['135'],30:['131'],
+31:['137','138','31','32','33'],32:['255','256','257'],33:['114','238'],34:['216'],35:['216'],36:['239'],37:['79'],38:['80'],39:['65','221'],40:['87','224'],
+41:['88','89','90'],42:['88','89'],43:['88','89','90'],44:['90'],45:['91'],
+46:['93','224'],47:['63','220'],48:['63','220'],49:['62','63'],50:['37','70'],51:['39'],52:['73','74','255'],
+53:['259'],54:['259'],55:['259'],56:['165'],57:['155'],58:['155'],59:['148'],60:['249','177','178'],61:['94','213'],62:['241'],63:['205'],64:['193'],65:['204'],66:['204'],67:['230'],68:['267'],69:['261','265'],70:['266'],71:['266'],72:['268'],73:['269'],74:[],75:['263','225']
+};
+const maruTitles={
+'8':'Krvácení – druhy a stavění krvácení','16':'Bezvědomí – vyšetření a transport','18':'Cévní mozková příhoda','19':'Status migrenosus','23':'Infarkt myokardu a akutní koronární syndrom','24':'Hypertenzní krize','25':'Edém plic','26':'Embolie plicnice','42':'Ischemická choroba srdeční – akutní','43':'Ischemická choroba srdeční – chronická','44':'Arytmie','45':'Kardiální insuficience – levostranná','46':'Kardiální insuficience – pravostranná','47':'Arteriální hypertenze','51':'Tromboflebitidy a flebotrombózy','53':'Akutní infekty horních cest dýchacích a bronchitidy','54':'Pneumonie a pleuritidy','57':'Astma bronchiale','58':'CHOPN a plicní emfyzém','59':'Respirační insuficience','60':'Imunopatologické stavy v ordinaci VPL','61':'Pacient s alergickým onemocněním','68':'Chronické hepatitidy a cirhóza jater','69':'Toxické poškození jater, nádory jater a ascites','70':'Onemocnění žlučníku a žlučových cest','77':'Lymfomy a morbus Hodgkin','110':'Náhlé příhody břišní','120':'Cévní mozkové příhody včetně následné péče','154':'Virové hepatitidy','214':'Antibiotika u infekcí dýchacích cest','215':'Symptomatická léčba onemocnění dýchacích cest','232':'Diferenciální diagnostika bolestí na hrudi','233':'Diferenciální diagnostika bolestí břicha','235':'Diferenciální diagnostika dušnosti','236':'Diferenciální diagnostika kašle a hemoptýzy','237':'Diferenciální diagnostika krvácení do GIT','242':'Diferenciální diagnostika edémů','243':'Diferenciální diagnostika zvětšených mízních uzlin','246':'Diferenciální diagnostika poruch vědomí a synkop','247':'Vertigo – diferenciální diagnostika a léčba','252':'Ikterus – diferenciální diagnostika','253':'Diferenciální diagnostika vysoké FW','254':'Diferenciální diagnostika vysokých jaterních testů',
+'88':'Diabetes mellitus – dispenzární kontroly','89':'Diabetes mellitus – klinický obraz, diagnostika a intervence životního stylu','90':'Diabetes mellitus – terapie, inzuliny a PAD','91':'Diabetes mellitus – komplikace','93':'Poruchy metabolismu tuků','94':'Hyperurikémie a dna','193':'Inkontinence moči a stolice a předpis inkontinenčních pomůcek','204':'Antikoagulační a antiagregační terapie','205':'Analgetika a anodyna','213':'Léčba hyperurikémie a dnavého záchvatu','230':'Indikace a kontraindikace lázeňské léčby v ČR','241':'Diferenciální diagnostika pacienta s horečkou a subfebriliemi','128':'Vertebrogenní algický syndrom','131':'Depresivní porucha','132':'Úzkostné a fobické poruchy, panická ataka','135':'Demence – symptomy, diferenciální diagnostika a léčebné možnosti','137':'Závislost na alkoholu, lécích, nikotinu a patologické hráčství','138':'Závislost na drogách – hlavní typy, prevence a odvykací postup','114':'Onemocnění konečníku – hemoroidy a anální fisura','249':'Diferenciální diagnostika pacienta se zarudlým okem','177':'Záněty očních víček a spojivek','178':'Iritidy a iridocyklitidy','263':'Preventivní a dispenzární prohlídky – právní ukotvení, rozsah, frekvence a indikace vyšetření','225':'Prevence a screening nádorových onemocnění v ordinaci VPL','267':'Dlouhodobá a krátkodobá pracovní neschopnost'};
+const maruRelation={
+1:{'16':'přímá shoda','246':'doplňující četba'},2:{'18':'přímá shoda','120':'přímá shoda'},
+3:{'233':'přímá shoda','110':'doplňující četba'},4:{'233':'přímá shoda','110':'doplňující četba'},5:{'233':'přímá shoda','110':'doplňující četba'},
+6:{'237':'přímá shoda','8':'doplňující četba'},7:{'232':'přímá shoda','23':'přímá shoda','42':'přímá shoda','43':'doplňující četba'},
+8:{'23':'přímá shoda','42':'přímá shoda'},9:{'26':'přímá shoda','235':'doplňující četba'},10:{'44':'přímá shoda','257':'doplňující četba'},
+11:{'47':'přímá shoda','24':'doplňující četba'},12:{'47':'přímá shoda','210':'přímá shoda'},13:{'51':'přímá shoda','204':'doplňující četba'},
+14:{'53':'přímá shoda','214':'přímá shoda','215':'doplňující četba'},15:{'54':'přímá shoda','214':'přímá shoda','215':'doplňující četba'},
+16:{'235':'přímá shoda','59':'doplňující četba','25':'doplňující četba'},17:{'236':'přímá shoda','53':'doplňující četba','54':'doplňující četba','57':'doplňující četba','58':'doplňující četba'},
+18:{'15':'přímá shoda','61':'přímá shoda','60':'doplňující četba'},19:{'231':'přímá shoda','19':'doplňující četba'},
+20:{'242':'přímá shoda','45':'doplňující četba','46':'doplňující četba','25':'doplňující četba'},21:{'243':'přímá shoda','77':'doplňující četba'},
+22:{'243':'přímá shoda','77':'doplňující četba'},23:{'247':'přímá shoda'},24:{'252':'přímá shoda','68':'doplňující četba','69':'doplňující četba','154':'doplňující četba'},
+25:{'253':'přímá shoda'},26:{'254':'přímá shoda','68':'doplňující četba','69':'doplňující četba','154':'doplňující četba'},
+41:{'88':'přímá shoda','89':'přímá shoda','90':'doplňující četba'},42:{'88':'související','89':'přímá shoda'},43:{'88':'přímá shoda','89':'přímá shoda','90':'přímá shoda'},44:{'90':'přímá shoda'},45:{'91':'přímá shoda'},46:{'93':'přímá shoda','224':'doplňující četba'},
+27:{'128':'přímá shoda','234':'přímá shoda'},28:{'132':'přímá shoda','34':'doplňující četba'},29:{'135':'přímá shoda'},30:{'131':'přímá shoda'},31:{'137':'přímá shoda','138':'přímá shoda','31':'doplňující četba','32':'doplňující četba','33':'doplňující četba'},33:{'114':'přímá shoda','238':'přímá shoda'},
+60:{'249':'přímá shoda','177':'doplňující četba','178':'doplňující četba'},
+61:{'94':'přímá shoda','213':'přímá shoda'},62:{'241':'přímá shoda'},63:{'205':'přímá shoda'},64:{'193':'přímá shoda'},
+65:{'204':'přímá shoda'},66:{'204':'přímá shoda'},67:{'230':'přímá shoda'},
+75:{'263':'přímá shoda','225':'doplňující četba'}
+};
+function getAtestLinks(q){const n=getTopics().flatMap(g=>g.items).indexOf(q)+1;return maruByQuestion[n]||[]}
+
+function getTopics(){return defaultTopics.map(g=>({name:g[0],items:g[1]}))}
+function filterTopics(value){const q=String(value||document.getElementById('topicSearch')?.value||'').trim().toLocaleLowerCase('cs');document.querySelectorAll('#topicsList .task').forEach((el)=>{const txt=el.textContent.toLocaleLowerCase('cs');el.style.display=(!q||txt.includes(q))?'flex':'none'});}
+function renderDailyMission(){
+ const key=todayKey();data.dailyMission=data.dailyMission||{};
+ const m=data.dailyMission[key]||{question:1,steps:[false,false,false,false,false]};
+ const questions=getTopics().flatMap(g=>g.items);
+ const sel=document.getElementById('missionQuestion');
+ sel.innerHTML=questions.map((q,i)=>`<option value="${i+1}" ${Number(m.question)===i+1?'selected':''}>${i+1}. ${esc(q)}</option>`).join('');
+ const reading=bookByQuestion[Number(m.question)]||'Pro tuto otázku není v knize samostatně přiřazená četba.';
+ document.getElementById('missionBookPages').textContent=reading+' · Čti cíleně 10 minut; celý rozsah nemusíš zvládnout najednou. Pokud kniha téma nepokrývá, věnuj tento blok doplňující četbě z doporučeného zdroje.';
+ const steps=[['25 minut · Studium otázky','Přečti a zpracuj vybranou kmenovou otázku. Zaměř se na diagnostiku, diferenciální diagnostiku a léčbu.'],['15 minut · Anki','Procvičuj své vlastní kartičky přímo v aplikaci Anki.'],['10 minut · Četba knihy','Přečti doporučenou část knihy zobrazenou výše. Propoj ji s dnešní kmenovou otázkou.'],['5 minut · Aktivní vybavení','Zavři materiály a vlastními slovy si řekni, co sis zapamatovala.'],['5 minut · Zápis pokroku','Aktualizuj stav otázky a poznamenej si, co chceš příště zopakovat.']];
+ const states=m.steps||[];
+ document.getElementById('missionSteps').innerHTML=steps.map((x,i)=>`<label class="task ${states[i]?'done':''}" style="display:flex;align-items:flex-start;margin:0;padding:11px 0"><input type="checkbox" style="width:18px;flex-shrink:0" ${states[i]?'checked':''} onchange="missionToggle(${i},this.checked)"><span class="tasktext" style="flex:1"><b>${x[0]}</b><div class="small">${x[1]}</div></span></label>`).join('');
+ const n=states.filter(Boolean).length;document.getElementById('missionProgress').textContent=`${n} / 5`;document.getElementById('missionBar').style.width=(n*20)+'%';
+ document.getElementById('missionEncouragement').textContent=n===5?'Mise splněna! ❤️ Dnes jsi udělala přesně to, co bylo potřeba.':'Každý odškrtnutý krok se počítá. Až splníš všech pět, dnešní mise je hotová.';
+}
+function setMissionQuestion(value){data.dailyMission=data.dailyMission||{};const key=todayKey();data.dailyMission[key]=data.dailyMission[key]||{question:1,steps:[false,false,false,false,false]};data.dailyMission[key].question=Number(value);persist()}
+function missionToggle(i,v){data.dailyMission=data.dailyMission||{};const key=todayKey();data.dailyMission[key]=data.dailyMission[key]||{question:1,steps:[false,false,false,false,false]};data.dailyMission[key].steps=data.dailyMission[key].steps||[false,false,false,false,false];data.dailyMission[key].steps[i]=v;persist()}
+function toggleTask(i,v){data.tasks[todayKey()][i].done=v;persist()}
+function removeTask(i){data.tasks[todayKey()].splice(i,1);persist()}
+function showAddTaskForm(){const form=document.getElementById("addTaskForm");form.style.display="block";document.getElementById("newTaskName").focus()}
+function hideAddTaskForm(){document.getElementById("addTaskForm").style.display="none";document.getElementById("newTaskName").value="";document.getElementById("newTaskMinutes").value="30"}
+function saveTodayTask(){const name=document.getElementById("newTaskName").value.trim();const minutes=Number(document.getElementById("newTaskMinutes").value);if(!name){alert("Napiš, co chceš studovat.");return}if(!Number.isFinite(minutes)||minutes<5||minutes>480){alert("Zadej délku bloku od 5 do 480 minut.");return}(data.tasks[todayKey()]??=[]).push({name,minutes,kind:"Vlastní blok",done:false});hideAddTaskForm();persist()}
+function saveLog(){let subject=document.getElementById("logSubject").value.trim(),minutes=Number(document.getElementById("logMinutes").value);if(!subject||!minutes||minutes<1){alert("Vyplň téma a délku studia.");return}data.logs.push({subject,minutes,note:document.getElementById("logNote").value.trim(),date:todayKey()});document.getElementById("logSubject").value="";document.getElementById("logMinutes").value="";document.getElementById("logNote").value="";persist()}
+function topicToggle(x,v){data.completedTopics=v?[...data.completedTopics,x]:data.completedTopics.filter(y=>y!==x);persist()}
+function setTopicStatus(n,v){data.topicStatus=data.topicStatus||{};data.topicStatus[n]=v;data.completedTopics=data.completedTopics||[];const q=getTopics().flatMap(g=>g.items)[n-1];if(v==='umim'&&!data.completedTopics.includes(q))data.completedTopics.push(q);if(v!=='umim')data.completedTopics=data.completedTopics.filter(x=>x!==q);persist()}
+function markDPRead(n,checked){data.dpProgress=data.dpProgress||{};data.dpProgress[n]=checked?{read:true,date:new Date().toLocaleDateString('cs-CZ')}:{read:false,date:''};persist()}
+function saveSettings(){data.examDate=document.getElementById("examDate").value;data.mode=document.getElementById("mode").value;data.note=document.getElementById("personalNote").value;persist();alert("Nastavení uloženo.")}
+function exportData(){let a=document.createElement("a"),b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});a.href=URL.createObjectURL(b);a.download="kmen-study-zaloha.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();alert("Záloha obnovena.")}catch{alert("Soubor se nepodařilo načíst.")}};r.readAsText(f)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")});
+render();
+
+// PWA: registrace offline cache (funguje po nasazení na HTTPS hosting).
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline režim se nepodařilo aktivovat:', err)));
+}
+</script></body></html>

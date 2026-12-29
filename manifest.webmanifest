@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Kmenová · Study Planner",
+  "short_name": "Kmenová",
+  "description": "Osobní studijní plánovač pro přípravu ke kmenové zkoušce VPL.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4EFE4",
+  "theme_color": "#123B66",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
