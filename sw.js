@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kmen-study-planner-v20261231-skills';
+const CACHE_NAME = 'kmen-study-planner-v20261231-weekly-review';
 const APP_FILES = ['./', './index.html'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
